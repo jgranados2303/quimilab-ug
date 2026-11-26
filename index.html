@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#003366">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>QuimiLab UG · Balanceo y Cálculo Molar</title>
+
+    <style>
+        /* ==========================================================================
+           1. VARIABLES DE IDENTIDAD VISUAL Y RESETEO (100% INTERNO SIN CDN)
+           ========================================================================== */
+        :root {
+            --ug-navy: #003366;
+            --ug-navy-dark: #002244;
+            --ug-blue: #0072CE;
+            --ug-blue-light: #e6f2fc;
+            --bg-main: #f4f7fa;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --success-border: #86efac;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --warning-border: #fcd34d;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+            --danger-border: #fca5a5;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 2px 6px rgba(0, 51, 102, 0.08);
+            --shadow-md: 0 6px 16px rgba(0, 51, 102, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        input, select, textarea {
+            user-select: auto;
+            font-family: inherit;
+        }
+
+        /* ==========================================================================
+           2. UTILIDADES DE DISEÑO Y ESTRUCTURA RESPONSIVA
+           ========================================================================== */
+        .hidden { display: none !important; }
+
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding-top: 20px;
+            padding-bottom: 32px;
+        }
+
+        /* Encabezado institucional */
+        .app-header {
+            background-color: var(--ug-navy);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background-color: #ffffff;
+            color: var(--ug-navy);
+            font-weight: 900;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 0.75rem;
+            color: #bae6fd;
+        }
+
+        /* Botones táctiles (Mínimo 44px de altura para APK/Móvil) */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            text-align: center;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        .btn-primary { background-color: var(--ug-navy); color: #ffffff; }
+        .btn-primary:hover:not(:disabled) { background-color: var(--ug-navy-dark); }
+
+        .btn-accent { background-color: var(--ug-blue); color: #ffffff; }
+        .btn-accent:hover:not(:disabled) { background-color: #005bb5; }
+
+        .btn-outline { background-color: #ffffff; color: var(--ug-navy); border: 2px solid var(--border-color); }
+        .btn-outline:hover:not(:disabled) { border-color: var(--ug-blue); background-color: var(--ug-blue-light); }
+
+        .btn-header { background-color: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); }
+        .btn-header:hover { background-color: rgba(255,255,255,0.24); }
+
+        .btn-success { background-color: #15803d; color: #ffffff; }
+        .btn-danger { background-color: var(--danger-bg); color: var(--danger-text); }
+        .btn-sm { min-height: 38px; padding: 6px 12px; font-size: 0.8rem; }
+
+        /* Tarjetas y Contenedores */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 680px) {
+            .grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (min-width: 920px) {
+            .grid-4 { grid-template-columns: repeat(4, 1fr); }
+            .lab-layout {
+                display: grid;
+                grid-template-columns: 7fr 5fr;
+                gap: 20px;
+                align-items: start;
+            }
+        }
+
+        /* Formularios e Inputs */
+        .form-group { margin-bottom: 14px; }
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ug-navy);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            background-color: #ffffff;
+            color: var(--text-main);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--ug-blue);
+        }
+
+        /* Pantalla de inicio */
+        .hero-box {
+            text-align: center;
+            max-width: 720px;
+            margin: 16px auto 28px auto;
+        }
+
+        .badge-pill {
+            display: inline-block;
+            background-color: var(--ug-blue-light);
+            color: var(--ug-navy);
+            border: 1px solid #bae6fd;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .role-card {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 210px;
+        }
+
+        .role-card:hover {
+            border-color: var(--ug-blue);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .role-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background-color: var(--ug-blue-light);
+            color: var(--ug-navy);
+            font-size: 1.5rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        /* Pestañas de navegación */
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            background-color: #e2e8f0;
+            padding: 6px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-height: 44px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background-color: #ffffff;
+            color: var(--ug-navy);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Simulador Canvas y Controles */
+        .canvas-wrapper {
+            background-color: #0f172a;
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            color: #ffffff;
+        }
+
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            background-color: #090d16;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+        }
+
+        .coeff-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        .coeff-stepper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--ug-navy);
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .step-btn:active { background-color: var(--ug-blue-light); }
+
+        .coeff-val {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--ug-blue);
+            min-width: 24px;
+            text-align: center;
+        }
+
+        /* Ecuación Química Formateada */
+        .chem-equation {
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 14px;
+            background-color: var(--ug-blue-light);
+            border: 1px solid #bae6fd;
+            border-radius: var(--radius-md);
+            color: var(--ug-navy);
+            margin: 12px 0;
+            overflow-x: auto;
+        }
+
+        .chem-coeff {
+            color: #d97706;
+            font-weight: 900;
+            padding: 0 2px;
+        }
+
+        /* Tabla Periódica de Referencia Rápida */
+        .periodic-chip {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .periodic-sym {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--ug-navy);
+        }
+
+        .periodic-mass {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        /* Cajas de retroalimentación */
+        .alert-box {
+            padding: 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid;
+            font-size: 0.9rem;
+            margin-top: 14px;
+        }
+
+        .alert-info { background-color: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-text); }
+        .alert-success { background-color: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+        .alert-danger { background-color: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+
+        /* Tabla analítica docente */
+        .table-responsive { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--ug-navy);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .scale-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        /* Pie de página */
+        .app-footer {
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            padding: 16px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff; }
+            .card { box-shadow: none; border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="app-header no-print">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">mol</div>
+                <div>
+                    <div class="brand-title">QuimiLab UG · Estequiometría</div>
+                    <div class="brand-subtitle">Balanceo de ecuaciones y cálculo molar · Bachillerato</div>
+                </div>
+            </div>
+            <button id="btn-back-home" onclick="App.goHome()" class="btn btn-header btn-sm hidden">
+                Cambiar rol
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container main-content">
+
+        <!-- ======================================================================
+             VISTA 1: SELECCIÓN DE ROL (INICIO)
+             ====================================================================== -->
+        <section id="view-home">
+            <div class="hero-box">
+                <span class="badge-pill">BACHILLERATO GENERAL UNIFICADO · QUÍMICA</span>
+                <h1 style="font-size: 1.85rem; font-weight: 900; color: var(--ug-navy); margin-bottom: 10px;">
+                    Laboratorio interactivo de balanceo químico y masa molar
+                </h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">
+                    Comprueba la Ley de Conservación de la Masa mediante balanzas atómicas visuales, calcula masas molares y resuelve retos estequiométricos sin conexión a internet.
+                </p>
+            </div>
+
+            <div class="grid-2" style="max-width: 820px; margin: 0 auto;">
+                <div class="role-card" onclick="App.selectRole('student')">
+                    <div>
+                        <div class="role-icon">⚗️</div>
+                        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--ug-navy); margin-bottom: 8px;">
+                            Modo estudiante
+                        </h2>
+                        <p style="font-size: 0.88rem; color: var(--text-muted);">
+                            Manipula coeficientes estequiométricos en el simulador de balanza atómica, utiliza la calculadora de masa molar y supera los retos con pistas paso a paso.
+                        </p>
+                    </div>
+                    <div style="margin-top: 18px; font-weight: 800; color: var(--ug-blue); font-size: 0.9rem;">
+                        Ingresar al laboratorio →
+                    </div>
+                </div>
+
+                <div class="role-card" onclick="App.selectRole('teacher')">
+                    <div>
+                        <div class="role-icon">📊</div>
+                        <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--ug-navy); margin-bottom: 8px;">
+                            Modo docente
+                        </h2>
+                        <p style="font-size: 0.88rem; color: var(--text-muted);">
+                            Configura el nivel de complejidad, genera códigos de sesión portátiles sin internet y evalúa el progreso bajo la escala oficial MINEDUC con exportación CSV.
+                        </p>
+                    </div>
+                    <div style="margin-top: 18px; font-weight: 800; color: var(--ug-navy); font-size: 0.9rem;">
+                        Abrir panel de gestión →
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             VISTA 2: PANEL DOCENTE
+             ====================================================================== -->
+        <section id="view-teacher" class="hidden">
+            <div class="card no-print">
+                <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--ug-navy); margin-bottom: 4px;">
+                    Configuración de sesión académica
+                </h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+                    Ajusta los parámetros de evaluación y comparte el código generado con tus estudiantes (100% offline).
+                </p>
+
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Enfoque del cuestionario</label>
+                        <select id="cfg-mode" class="form-control">
+                            <option value="mixto" selected>Mixto (Balanceo + Cálculo Molar)</option>
+                            <option value="balanceo">Solo balanceo por tanteo</option>
+                            <option value="molar">Solo masa molar y conversión a moles</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nivel de dificultad</label>
+                        <select id="cfg-diff" class="form-control">
+                            <option value="basico">Básico (Compuestos binarios y síntesis)</option>
+                            <option value="intermedio" selected>Intermedio (Combustión y sustitución)</option>
+                            <option value="avanzado">Avanzado (Sales hidratadas y estequiometría)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cantidad de retos</label>
+                        <select id="cfg-count" class="form-control">
+                            <option value="4">4 ejercicios</option>
+                            <option value="6" selected>6 ejercicios</option>
+                            <option value="8">8 ejercicios</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px;">
+                    <button onclick="Teacher.generateCode()" class="btn btn-primary">
+                        Generar código de sesión
+                    </button>
+                    <div id="teacher-code-box" class="hidden" style="display: flex; align-items: center; gap: 8px; background: var(--ug-blue-light); padding: 6px 12px; border-radius: 10px; border: 1px solid #bae6fd;">
+                        <span style="font-size: 0.75rem; font-weight: 800; color: var(--ug-navy);">CÓDIGO:</span>
+                        <input id="teacher-code-val" type="text" readonly style="border: none; background: transparent; font-family: monospace; font-weight: 800; width: 140px; color: var(--ug-navy);">
+                        <button onclick="Teacher.copyCode()" class="btn btn-accent btn-sm">Copiar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analítica de resultados -->
+            <div class="card">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <div>
+                        <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--ug-navy);">
+                            Registro de calificaciones y logros
+                        </h2>
+                        <p style="font-size: 0.78rem; color: var(--text-muted);">
+                            Escala MINEDUC: DAR (9–10), AAR (7–8.99), PAAR (4.01–6.99), NAAR (≤ 4)
+                        </p>
+                    </div>
+                    <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button onclick="Teacher.exportCSV()" class="btn btn-success btn-sm">Exportar CSV</button>
+                        <button onclick="window.print()" class="btn btn-outline btn-sm">Imprimir reporte</button>
+                        <button onclick="Teacher.clearData()" class="btn btn-danger btn-sm">Limpiar historial</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>Modalidad</th>
+                                <th>Aciertos</th>
+                                <th>Tiempo</th>
+                                <th>Nota (/10)</th>
+                                <th>Nivel de logro</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-table-body">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             VISTA 3: REGISTRO DEL ESTUDIANTE
+             ====================================================================== -->
+        <section id="view-student-login" class="hidden">
+            <div class="card" style="max-width: 460px; margin: 20px auto;">
+                <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--ug-navy); margin-bottom: 6px;">
+                    Ingreso al laboratorio
+                </h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 18px;">
+                    Escribe tu nombre completo para registrar tu avance en el dispositivo.
+                </p>
+
+                <div class="form-group">
+                    <label class="form-label">Nombre y apellido del estudiante</label>
+                    <input id="stu-name" type="text" class="form-control" placeholder="Ej. Catalina Granados">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Código de sesión docente (Opcional)</label>
+                    <input id="stu-code" type="text" class="form-control" style="font-family: monospace;" placeholder="Pega el código si tu docente te dio uno">
+                </div>
+
+                <button onclick="Student.start()" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+                    Iniciar laboratorio de Química
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             VISTA 4: ENTORNO ESTUDIANTE (SIMULADOR + CALCULADORA + RETOS)
+             ====================================================================== -->
+        <section id="view-student-app" class="hidden">
+            <!-- Navegación por pestañas -->
+            <div class="tabs-bar">
+                <button id="tab-sim" class="tab-btn active" onclick="Student.switchTab('sim')">
+                    1. Balanza de balanceo
+                </button>
+                <button id="tab-molar" class="tab-btn" onclick="Student.switchTab('molar')">
+                    2. Calculadora molar
+                </button>
+                <button id="tab-quiz" class="tab-btn" onclick="Student.switchTab('quiz')">
+                    3. Retos evaluativos
+                </button>
+            </div>
+
+            <!-- PESTAÑA 1: SIMULADOR VISUAL DE BALANCEO DE ECUACIONES -->
+            <div id="panel-sim" class="lab-layout">
+                <div class="canvas-wrapper">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 0.78rem; font-weight: 800; color: #38bdf8;">CONSERVACIÓN DE ÁTOMOS (LAVOISIER)</span>
+                        <span id="sim-balance-badge" style="font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #991b1b; color: #fecaca;">
+                            Desbalanceada
+                        </span>
+                    </div>
+                    <canvas id="chem-canvas" width="560" height="340"></canvas>
+                    <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 10px; text-align: center;">
+                        Ajusta los coeficientes estequiométricos hasta que el número de átomos de cada elemento sea idéntico en reactivos y productos.
+                    </p>
+                </div>
+
+                <div class="card" style="margin-bottom: 0;">
+                    <div class="form-group">
+                        <label class="form-label">Selecciona una reacción química para balancear:</label>
+                        <select id="sim-reaction-select" class="form-control" onchange="Sim.loadReaction()">
+                            <option value="0">Síntesis del amoníaco (Haber-Bosch)</option>
+                            <option value="1">Combustión del metano (Gas natural)</option>
+                            <option value="2">Formación del agua</option>
+                            <option value="3">Oxidación del hierro (Herrumbre)</option>
+                            <option value="4">Fotosíntesis simplificada (Glucosa)</option>
+                        </select>
+                    </div>
+
+                    <!-- Ecuación dinámica con coeficientes resaltados -->
+                    <div id="sim-equation-display" class="chem-equation"></div>
+
+                    <!-- Controles táctiles de coeficientes -->
+                    <div id="sim-controls-list"></div>
+
+                    <div id="sim-feedback" class="alert-box alert-info" style="margin-top: 12px;">
+                        Modifica los coeficientes (+ / -) para equilibrar la balanza molecular.
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 2: CALCULADORA DE MASA MOLAR Y TABLA DE MASAS ATÓMICAS -->
+            <div id="panel-molar" class="hidden">
+                <div class="lab-layout">
+                    <div class="card">
+                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ug-navy); margin-bottom: 6px;">
+                            Analizador de masa molar y conversión a moles
+                        </h3>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+                            Selecciona un compuesto o escribe una fórmula química (ej. H2SO4, CaCO3, C6H12O6) y una masa en gramos para calcular su peso molecular y cantidad de sustancia.
+                        </p>
+
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Fórmula química del compuesto</label>
+                                <input id="molar-formula" type="text" class="form-control" value="H2SO4" placeholder="Ej. NaCl, H2O, CaCO3" oninput="MolarCalc.calculate()">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Masa de la muestra (gramos)</label>
+                                <input id="molar-grams" type="number" step="any" class="form-control" value="196" placeholder="Ej. 98" oninput="MolarCalc.calculate()">
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+                            <button onclick="MolarCalc.setPreset('H2O', 36)" class="btn btn-outline btn-sm">Agua (H₂O)</button>
+                            <button onclick="MolarCalc.setPreset('NaCl', 117)" class="btn btn-outline btn-sm">Sal común (NaCl)</button>
+                            <button onclick="MolarCalc.setPreset('CaCO3', 250)" class="btn btn-outline btn-sm">Carbonato de calcio (CaCO₃)</button>
+                            <button onclick="MolarCalc.setPreset('C6H12O6', 90)" class="btn btn-outline btn-sm">Glucosa (C₆H₁₂O₆)</button>
+                        </div>
+
+                        <div id="molar-result-box" class="alert-box alert-success" style="background: var(--ug-blue-light); border-color: #bae6fd; color: var(--ug-navy);">
+                            <!-- Desglose atómico y cálculo molar -->
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--ug-navy); margin-bottom: 10px;">
+                            Masas atómicas de referencia (g/mol)
+                        </h4>
+                        <div class="grid-3" id="atomic-table-grid">
+                            <!-- Elementos clave -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 3: RETOS EVALUATIVOS CON ANDAMIAJE -->
+            <div id="panel-quiz" class="hidden">
+                <div id="quiz-active-card" class="card" style="max-width: 760px; margin: 0 auto;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); margin-bottom: 16px;">
+                        <div>
+                            <span id="quiz-counter" style="font-size: 0.75rem; font-weight: 800; color: var(--ug-blue);">RETO 1 DE 6</span>
+                            <div id="quiz-student-tag" style="font-size: 0.9rem; font-weight: 800; color: var(--ug-navy);"></div>
+                        </div>
+                        <div id="quiz-streak-tag" class="badge-pill" style="margin-bottom: 0;">
+                            Racha: 0 🔥
+                        </div>
+                    </div>
+
+                    <!-- Enunciado del reto -->
+                    <div id="quiz-question-box" style="font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 16px;">
+                    </div>
+
+                    <!-- Contenedor dinámico para entrada (Coeficientes o Valor numérico) -->
+                    <div id="quiz-input-area"></div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+                        <button id="btn-quiz-check" onclick="Quiz.check()" class="btn btn-primary">
+                            Comprobar respuesta
+                        </button>
+                        <button onclick="Quiz.showHint()" class="btn btn-outline">
+                            💡 Solicitar pista paso a paso
+                        </button>
+                    </div>
+
+                    <div id="quiz-feedback" class="alert-box hidden"></div>
+
+                    <button id="btn-quiz-next" onclick="Quiz.next()" class="btn btn-accent hidden" style="width: 100%; margin-top: 14px;">
+                        Continuar al siguiente reto →
+                    </button>
+                </div>
+
+                <!-- Resumen final -->
+                <div id="quiz-summary-card" class="card hidden" style="max-width: 600px; margin: 0 auto; text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 8px;">🎓</div>
+                    <h2 style="font-size: 1.4rem; font-weight: 900; color: var(--ug-navy);">
+                        ¡Práctica estequiométrica finalizada!
+                    </h2>
+                    <p id="sum-student" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;"></p>
+
+                    <div class="grid-3" style="margin-bottom: 18px;">
+                        <div class="periodic-chip">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Aciertos</span>
+                            <strong id="sum-hits" style="font-size: 1.25rem; color: var(--ug-navy);">0/6</strong>
+                        </div>
+                        <div class="periodic-chip">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Calificación</span>
+                            <strong id="sum-grade" style="font-size: 1.25rem; color: var(--ug-blue);">0.00</strong>
+                        </div>
+                        <div class="periodic-chip">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Tiempo</span>
+                            <strong id="sum-time" style="font-size: 1.25rem; color: var(--ug-navy);">0s</strong>
+                        </div>
+                    </div>
+
+                    <div id="sum-scale-badge" class="scale-tag" style="margin-bottom: 20px;"></div>
+
+                    <div>
+                        <button onclick="App.goHome()" class="btn btn-primary">Volver al menú principal</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA CON CRÉDITOS -->
+    <footer class="app-footer no-print">
+        <strong>QuimiLab UG · Balanceo y Estequiometría</strong> · Desarrollado por <strong>Dr. John Granados Romero</strong> · Universidad de Guayaquil · Aplicación educativa 100% autónoma sin conexión.
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           1. CONFIGURACIÓN PWA OFFLINE-FIRST (MANIFIESTO INCRUSTADO SIN CDN)
+           ========================================================================== */
+        (function initOfflinePWA() {
+            try {
+                const manifest = {
+                    name: "QuimiLab UG: Balanceo y Cálculo Molar",
+                    short_name: "QuimiLab UG",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#003366",
+                    theme_color: "#003366",
+                    icons: [{
+                        src: "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#003366"/><text x="50" y="64" font-size="40" font-family="sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">mol</text></svg>'),
+                        sizes: "192x192",
+                        type: "image/svg+xml"
+                    }]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (e) {}
+        })();
+
+        /* ==========================================================================
+           2. FORMATEADOR QUÍMICO NATIVO (SIN LIBRERÍAS EXTERNAS)
+           ========================================================================== */
+        function formatChemHTML(text) {
+            // Convierte subíndices numéricos pegados a letras o paréntesis (ej. H2O -> H<sub>2</sub>O)
+            // y flechas -> en →
+            return text
+                .replace(/->/g, ' &rarr; ')
+                .replace(/([A-Za-z\)])(\d+)/g, '$1<sub>$2</sub>');
+        }
+
+        /* ==========================================================================
+           3. BASE DE DATOS QUÍMICA INTERNA (ELEMENTOS Y REACCIONES)
+           ========================================================================== */
+        const ATOMIC_MASSES = {
+            H: 1.008, C: 12.011, N: 14.007, O: 15.999,
+            Na: 22.990, Mg: 24.305, Al: 26.982, S: 32.06,
+            Cl: 35.45, K: 39.098, Ca: 40.078, Fe: 55.845,
+            Cu: 63.546, Zn: 65.38, Ag: 107.87, Ba: 137.33
+        };
+
+        const REACTIONS_DB = [
+            {
+                name: "Síntesis del amoníaco",
+                diff: "basico",
+                reactants: [
+                    { formula: "N2", atoms: { N: 2 } },
+                    { formula: "H2", atoms: { H: 2 } }
+                ],
+                products: [
+                    { formula: "NH3", atoms: { N: 1, H: 3 } }
+                ],
+                solution: [1, 3, 2],
+                hint1: "Empieza equilibrando el nitrógeno (N): hay 2 átomos en los reactivos y 1 en NH3.",
+                hint2: "Coloca coeficiente 2 delante de NH3 para tener 2 nitrógenos; luego ajusta H2 a 3 para tener 6 hidrógenos."
+            },
+            {
+                name: "Combustión del metano",
+                diff: "intermedio",
+                reactants: [
+                    { formula: "CH4", atoms: { C: 1, H: 4 } },
+                    { formula: "O2", atoms: { O: 2 } }
+                ],
+                products: [
+                    { formula: "CO2", atoms: { C: 1, O: 2 } },
+                    { formula: "H2O", atoms: { H: 2, O: 1 } }
+                ],
+                solution: [1, 2, 1, 2],
+                hint1: "Equilibra primero el carbono (1 y 1) y luego el hidrógeno (4 en CH4 vs 2 en H2O).",
+                hint2: "Pon coeficiente 2 en H2O (tendrás 4 oxígenos en productos) y luego 2 en O2."
+            },
+            {
+                name: "Formación del agua",
+                diff: "basico",
+                reactants: [
+                    { formula: "H2", atoms: { H: 2 } },
+                    { formula: "O2", atoms: { O: 2 } }
+                ],
+                products: [
+                    { formula: "H2O", atoms: { H: 2, O: 1 } }
+                ],
+                solution: [2, 1, 2],
+                hint1: "Observa los átomos de oxígeno: hay 2 en O2 y solo 1 en H2O.",
+                hint2: "Coloca 2 delante de H2O para igualar los oxígenos, y luego 2 delante de H2."
+            },
+            {
+                name: "Oxidación del hierro",
+                diff: "intermedio",
+                reactants: [
+                    { formula: "Fe", atoms: { Fe: 1 } },
+                    { formula: "O2", atoms: { O: 2 } }
+                ],
+                products: [
+                    { formula: "Fe2O3", atoms: { Fe: 2, O: 3 } }
+                ],
+                solution: [4, 3, 2],
+                hint1: "El oxígeno tiene subíndice 2 en reactivos y 3 en productos. Usa el mínimo común múltiplo (6).",
+                hint2: "Coloca 3 en O2 y 2 en Fe2O3 (6 oxígenos en cada lado). Finalmente pon 4 en Fe."
+            },
+            {
+                name: "Fotosíntesis simplificada",
+                diff: "avanzado",
+                reactants: [
+                    { formula: "CO2", atoms: { C: 1, O: 2 } },
+                    { formula: "H2O", atoms: { H: 2, O: 1 } }
+                ],
+                products: [
+                    { formula: "C6H12O6", atoms: { C: 6, H: 12, O: 6 } },
+                    { formula: "O2", atoms: { O: 2 } }
+                ],
+                solution: [6, 6, 1, 6],
+                hint1: "Fija 1 molécula de glucosa (C6H12O6) y ajusta los carbonos (6 CO2) e hidrógenos (6 H2O).",
+                hint2: "Con 6 CO2 y 6 H2O tienes 18 oxígenos en reactivos. Como la glucosa ya tiene 6, pon 6 en O2."
+            }
+        ];
+
+        /* ==========================================================================
+           4. CONTROLADOR PRINCIPAL DE NAVEGACIÓN
+           ========================================================================== */
+        const App = {
+            config: {
+                mode: 'mixto',
+                diff: 'intermedio',
+                count: 6
+            },
+
+            selectRole(role) {
+                document.getElementById('view-home').classList.add('hidden');
+                document.getElementById('btn-back-home').classList.remove('hidden');
+
+                if (role === 'teacher') {
+                    document.getElementById('view-teacher').classList.remove('hidden');
+                    Teacher.renderTable();
+                } else {
+                    document.getElementById('view-student-login').classList.remove('hidden');
+                }
+            },
+
+            goHome() {
+                ['view-teacher', 'view-student-login', 'view-student-app'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+                document.getElementById('btn-back-home').classList.add('hidden');
+                document.getElementById('view-home').classList.remove('hidden');
+            }
+        };
+
+        /* ==========================================================================
+           5. MÓDULO DOCENTE (CÓDIGOS BASE64, ANALÍTICA Y CSV)
+           ========================================================================== */
+        const Teacher = {
+            KEY: 'quimilab_ug_records',
+
+            generateCode() {
+                const payload = {
+                    m: document.getElementById('cfg-mode').value,
+                    d: document.getElementById('cfg-diff').value,
+                    c: parseInt(document.getElementById('cfg-count').value, 10)
+                };
+                const code = btoa(JSON.stringify(payload));
+                document.getElementById('teacher-code-val').value = code;
+                document.getElementById('teacher-code-box').classList.remove('hidden');
+            },
+
+            copyCode() {
+                const el = document.getElementById('teacher-code-val');
+                el.select();
+                if (navigator.clipboard) navigator.clipboard.writeText(el.value);
+                alert('Código de sesión copiado.');
+            },
+
+            getScale(grade) {
+                if (grade >= 9) return { text: 'DAR · Domina', bg: '#dcfce7', color: '#166534' };
+                if (grade >= 7) return { text: 'AAR · Alcanza', bg: '#e0f2fe', color: '#075985' };
+                if (grade > 4) return { text: 'PAAR · Próximo', bg: '#fef3c7', color: '#92400e' };
+                return { text: 'NAAR · No alcanza', bg: '#fee2e2', color: '#991b1b' };
+            },
+
+            saveRecord(rec) {
+                const list = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+                list.unshift(rec);
+                localStorage.setItem(this.KEY, JSON.stringify(list));
+            },
+
+            renderTable() {
+                const list = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+                const tbody = document.getElementById('teacher-table-body');
+                if (!list.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 24px; color: var(--text-muted);">Aún no existen registros de estudiantes en este dispositivo.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(r => {
+                    const sc = this.getScale(r.grade);
+                    return `
+                        <tr>
+                            <td><strong>${r.name}</strong></td>
+                            <td style="text-transform: capitalize;">${r.mode}</td>
+                            <td>${r.hits}/${r.total}</td>
+                            <td>${r.seconds}s</td>
+                            <td><strong>${r.grade.toFixed(2)}</strong></td>
+                            <td><span class="scale-tag" style="background:${sc.bg}; color:${sc.color};">${sc.text}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            },
+
+            exportCSV() {
+                const list = JSON.parse(localStorage.getItem(this.KEY) || '[]');
+                if (!list.length) return alert('No hay registros para exportar.');
+                const lines = ['Estudiante,Modalidad,Aciertos,Total,Tiempo_s,Nota_10,Escala_MINEDUC'];
+                list.forEach(r => {
+                    lines.push(`"${r.name}",${r.mode},${r.hits},${r.total},${r.seconds},${r.grade.toFixed(2)},"${this.getScale(r.grade).text}"`);
+                });
+                const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'calificaciones_quimilab_ug.csv';
+                a.click();
+            },
+
+            clearData() {
+                if (confirm('¿Deseas eliminar todos los registros almacenados localmente?')) {
+                    localStorage.removeItem(this.KEY);
+                    this.renderTable();
+                }
+            }
+        };
+
+        /* ==========================================================================
+           6. SIMULADOR DE BALANCEO ATÓMICO EN CANVAS 2D
+           ========================================================================== */
+        const Sim = {
+            reactionIndex: 0,
+            coeffs: [],
+
+            loadReaction() {
+                this.reactionIndex = parseInt(document.getElementById('sim-reaction-select').value, 10);
+                const rx = REACTIONS_DB[this.reactionIndex];
+                const totalTerms = rx.reactants.length + rx.products.length;
+                this.coeffs = new Array(totalTerms).fill(1);
+                this.renderControls();
+                this.update();
+            },
+
+            renderControls() {
+                const rx = REACTIONS_DB[this.reactionIndex];
+                const allTerms = [...rx.reactants.map(r => ({ ...r, side: 'Reactivo' })), ...rx.products.map(p => ({ ...p, side: 'Producto' }))];
+                const container = document.getElementById('sim-controls-list');
+
+                container.innerHTML = allTerms.map((term, idx) => `
+                    <div class="coeff-control">
+                        <div>
+                            <span style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); display: block;">${term.side}</span>
+                            <strong style="font-size: 1rem; color: var(--ug-navy);">${formatChemHTML(term.formula)}</strong>
+                        </div>
+                        <div class="coeff-stepper">
+                            <button class="step-btn" onclick="Sim.changeCoeff(${idx}, -1)">−</button>
+                            <span id="coeff-num-${idx}" class="coeff-val">${this.coeffs[idx]}</span>
+                            <button class="step-btn" onclick="Sim.changeCoeff(${idx}, 1)">+</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            changeCoeff(idx, delta) {
+                const next = this.coeffs[idx] + delta;
+                if (next < 1 || next > 12) return;
+                this.coeffs[idx] = next;
+                document.getElementById(`coeff-num-${idx}`).textContent = next;
+                this.update();
+            },
+
+            update() {
+                const rx = REACTIONS_DB[this.reactionIndex];
+                const rLen = rx.reactants.length;
+
+                // Construir ecuación formateada
+                const leftStr = rx.reactants.map((r, i) => `<span class="chem-coeff">${this.coeffs[i]}</span>${formatChemHTML(r.formula)}`).join(' + ');
+                const rightStr = rx.products.map((p, i) => `<span class="chem-coeff">${this.coeffs[rLen + i]}</span>${formatChemHTML(p.formula)}`).join(' + ');
+                document.getElementById('sim-equation-display').innerHTML = `${leftStr} &rarr; ${rightStr}`;
+
+                // Contar átomos por lado
+                const leftAtoms = {};
+                const rightAtoms = {};
+                const elements = new Set();
+
+                rx.reactants.forEach((r, i) => {
+                    Object.entries(r.atoms).forEach(([el, count]) => {
+                        elements.add(el);
+                        leftAtoms[el] = (leftAtoms[el] || 0) + count * this.coeffs[i];
+                    });
+                });
+
+                rx.products.forEach((p, i) => {
+                    Object.entries(p.atoms).forEach(([el, count]) => {
+                        elements.add(el);
+                        rightAtoms[el] = (rightAtoms[el] || 0) + count * this.coeffs[rLen + i];
+                    });
+                });
+
+                // Verificar equilibrio
+                let isBalanced = true;
+                elements.forEach(el => {
+                    if ((leftAtoms[el] || 0) !== (rightAtoms[el] || 0)) isBalanced = false;
+                });
+
+                const badge = document.getElementById('sim-balance-badge');
+                const fb = document.getElementById('sim-feedback');
+
+                if (isBalanced) {
+                    badge.textContent = '✓ Ecuación balanceada';
+                    badge.style.background = '#166534';
+                    badge.style.color = '#dcfce7';
+                    fb.className = 'alert-box alert-success';
+                    fb.innerHTML = '<strong>¡Ley de Conservación de la Masa verificada!</strong> La cantidad de átomos de cada elemento es exactamente igual antes y después de la reacción.';
+                } else {
+                    badge.textContent = 'Desbalanceada';
+                    badge.style.background = '#991b1b';
+                    badge.style.color = '#fecaca';
+                    fb.className = 'alert-box alert-info';
+                    fb.innerHTML = 'Ajusta los coeficientes hasta que las barras de reactivos y productos tengan la misma altura para cada elemento.';
+                }
+
+                this.drawCanvas(Array.from(elements), leftAtoms, rightAtoms);
+            },
+
+            drawCanvas(elements, leftAtoms, rightAtoms) {
+                const canvas = document.getElementById('chem-canvas');
+                const ctx = canvas.getContext('2d');
+                const W = canvas.width;
+                const H = canvas.height;
+
+                ctx.clearRect(0, 0, W, H);
+
+                // Línea base y eje divisor
+                const baseY = H - 55;
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(30, baseY);
+                ctx.lineTo(W - 30, baseY);
+                ctx.stroke();
+
+                const colors = ['#38bdf8', '#fbbf24', '#34d399', '#f472b6'];
+                const groupWidth = (W - 80) / elements.length;
+                const maxAtoms = Math.max(8, ...elements.map(el => Math.max(leftAtoms[el] || 0, rightAtoms[el] || 0)));
+                const maxBarH = baseY - 60;
+
+                elements.forEach((el, idx) => {
+                    const cx = 40 + idx * groupWidth + groupWidth / 2;
+                    const lCount = leftAtoms[el] || 0;
+                    const rCount = rightAtoms[el] || 0;
+                    const equal = lCount === rCount;
+
+                    const barW = Math.min(36, groupWidth * 0.28);
+                    const lH = (lCount / maxAtoms) * maxBarH;
+                    const rH = (rCount / maxAtoms) * maxBarH;
+
+                    // Barra Reactivos
+                    ctx.fillStyle = colors[idx % colors.length];
+                    ctx.fillRect(cx - barW - 4, baseY - lH, barW, lH);
+
+                    // Barra Productos
+                    ctx.fillStyle = equal ? colors[idx % colors.length] : '#ef4444';
+                    ctx.fillRect(cx + 4, baseY - rH, barW, rH);
+
+                    // Valores numéricos encima de cada barra
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(lCount, cx - barW / 2 - 4, baseY - lH - 8);
+                    ctx.fillText(rCount, cx + barW / 2 + 4, baseY - rH - 8);
+
+                    // Etiqueta del elemento
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.font = 'bold 15px sans-serif';
+                    ctx.fillText(el, cx, baseY + 22);
+
+                    ctx.fillStyle = equal ? '#4ade80' : '#f87171';
+                    ctx.font = '11px sans-serif';
+                    ctx.fillText(equal ? 'Igualado' : 'Desigual', cx, baseY + 38);
+                });
+
+                // Leyenda superior
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Izquierda: Reactivos | Derecha: Productos', 30, 26);
+            }
+        };
+
+        /* ==========================================================================
+           7. CALCULADORA DE MASA MOLAR Y PARSER DE FÓRMULAS QUÍMICAS
+           ========================================================================== */
+        const MolarCalc = {
+            initTable() {
+                const grid = document.getElementById('atomic-table-grid');
+                grid.innerHTML = Object.entries(ATOMIC_MASSES).map(([sym, mass]) => `
+                    <div class="periodic-chip">
+                        <div class="periodic-sym">${sym}</div>
+                        <div class="periodic-mass">${mass.toFixed(2)}</div>
+                    </div>
+                `).join('');
+            },
+
+            setPreset(formula, grams) {
+                document.getElementById('molar-formula').value = formula;
+                document.getElementById('molar-grams').value = grams;
+                this.calculate();
+            },
+
+            parseFormula(formula) {
+                // Analiza fórmulas simples como H2SO4, CaCO3, C6H12O6
+                const regex = /([A-Z][a-z]?)(\d*)/g;
+                const counts = {};
+                let match;
+                let parsedLength = 0;
+
+                while ((match = regex.exec(formula)) !== null) {
+                    if (match[0] === '') break;
+                    const el = match[1];
+                    const qty = match[2] ? parseInt(match[2], 10) : 1;
+                    if (!ATOMIC_MASSES[el]) return { error: `Elemento desconocido o no soportado: "${el}"` };
+                    counts[el] = (counts[el] || 0) + qty;
+                    parsedLength += match[0].length;
+                }
+
+                if (parsedLength !== formula.length || Object.keys(counts).length === 0) {
+                    return { error: 'Escribe una fórmula válida sin espacios ni paréntesis (ej. H2SO4, Fe2O3, NaCl).' };
+                }
+                return { counts };
+            },
+
+            calculate() {
+                const rawFormula = document.getElementById('molar-formula').value.trim();
+                const grams = parseFloat(document.getElementById('molar-grams').value);
+                const box = document.getElementById('molar-result-box');
+
+                const parsed = this.parseFormula(rawFormula);
+                if (parsed.error) {
+                    box.className = 'alert-box alert-danger';
+                    box.innerHTML = parsed.error;
+                    return;
+                }
+
+                let totalMolarMass = 0;
+                const breakdown = [];
+
+                Object.entries(parsed.counts).forEach(([el, qty]) => {
+                    const sub = ATOMIC_MASSES[el] * qty;
+                    totalMolarMass += sub;
+                    breakdown.push(`${el}: ${qty} × ${ATOMIC_MASSES[el].toFixed(2)} = ${sub.toFixed(2)} g/mol`);
+                });
+
+                const validGrams = !isNaN(grams) && grams >= 0;
+                const moles = validGrams ? (grams / totalMolarMass) : 0;
+                const molecules = moles * 6.022; // x 10^23
+
+                box.className = 'alert-box alert-success';
+                box.style.background = 'var(--ug-blue-light)';
+                box.style.borderColor = '#bae6fd';
+                box.style.color = 'var(--ug-navy)';
+
+                box.innerHTML = `
+                    <div style="font-size: 1.05rem; margin-bottom: 6px;">
+                        <strong>Masa Molar (${formatChemHTML(rawFormula)}):</strong> ${totalMolarMass.toFixed(2)} g/mol
+                    </div>
+                    <div style="font-size: 0.82rem; color: var(--text-main); margin-bottom: 10px;">
+                        <strong>Desglose atómico:</strong> ${breakdown.join(' | ')}
+                    </div>
+                    ${validGrams ? `
+                        <div style="padding-top: 8px; border-top: 1px solid #bae6fd; font-size: 0.9rem;">
+                            <strong>Conversión para ${grams} g:</strong><br>
+                            • Cantidad de sustancia: <strong>${moles.toFixed(3)} mol</strong> (n = m / M)<br>
+                            • Partículas (Avogadro): <strong>${molecules.toFixed(2)} × 10<sup>23</sup> moléculas</strong>
+                        </div>
+                    ` : ''}
+                `;
+            }
+        };
+
+        /* ==========================================================================
+           8. MÓDULO ESTUDIANTE Y BANCO DE RETOS CON ANDAMIAJE
+           ========================================================================== */
+        const Student = {
+            name: '',
+
+            start() {
+                const nameVal = document.getElementById('stu-name').value.trim();
+                if (!nameVal) return alert('Por favor, ingresa tu nombre y apellido.');
+                this.name = nameVal;
+
+                const codeVal = document.getElementById('stu-code').value.trim();
+                if (codeVal) {
+                    try {
+                        const parsed = JSON.parse(atob(codeVal));
+                        App.config = {
+                            mode: parsed.m || 'mixto',
+                            diff: parsed.d || 'intermedio',
+                            count: parsed.c || 6
+                        };
+                    } catch (e) {
+                        return alert('El código ingresado no es válido. Déjalo en blanco para usar el modo estándar.');
+                    }
+                }
+
+                document.getElementById('view-student-login').classList.add('hidden');
+                document.getElementById('view-student-app').classList.remove('hidden');
+
+                Sim.loadReaction();
+                MolarCalc.initTable();
+                MolarCalc.calculate();
+                Quiz.init(this.name, App.config);
+                this.switchTab('sim');
+            },
+
+            switchTab(tab) {
+                ['sim', 'molar', 'quiz'].forEach(t => {
+                    document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+                    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+                });
+                if (tab === 'sim') Sim.update();
+            }
+        };
+
+        const Quiz = {
+            questions: [],
+            idx: 0,
+            hits: 0,
+            streak: 0,
+            hintStep: 0,
+            startTime: 0,
+            locked: false,
+
+            init(studentName, cfg) {
+                this.idx = 0;
+                this.hits = 0;
+                this.streak = 0;
+                this.startTime = Date.now();
+                this.questions = this.buildBank(cfg);
+
+                document.getElementById('quiz-student-tag').textContent = `Estudiante: ${studentName}`;
+                document.getElementById('quiz-active-card').classList.remove('hidden');
+                document.getElementById('quiz-summary-card').classList.add('hidden');
+                this.render();
+            },
+
+            buildBank(cfg) {
+                const list = [];
+                const molarCompounds = [
+                    { f: 'H2O', mm: 18.02, name: 'agua' },
+                    { f: 'CO2', mm: 44.01, name: 'dióxido de carbono' },
+                    { f: 'NaCl', mm: 58.44, name: 'cloruro de sodio' },
+                    { f: 'H2SO4', mm: 98.08, name: 'ácido sulfúrico' },
+                    { f: 'CaCO3', mm: 100.09, name: 'carbonato de calcio' },
+                    { f: 'C6H12O6', mm: 180.16, name: 'glucosa' }
+                ];
+
+                for (let i = 0; i < cfg.count; i++) {
+                    const useBalance = cfg.mode === 'balanceo' || (cfg.mode === 'mixto' && i % 2 === 0);
+
+                    if (useBalance) {
+                        const rx = REACTIONS_DB[i % REACTIONS_DB.length];
+                        list.push({
+                            type: 'balance',
+                            rx: rx,
+                            hints: [rx.hint1, rx.hint2],
+                            explanation: `Los coeficientes enteros mínimos que conservan la masa son: <strong>${rx.solution.join(' - ')}</strong>.`
+                        });
+                    } else {
+                        const comp = molarCompounds[i % molarCompounds.length];
+                        const targetMoles = [0.5, 1.5, 2, 2.5, 3, 4][i % 6];
+                        const grams = +(comp.mm * targetMoles).toFixed(1);
+
+                        if (i % 4 === 1) {
+                            list.push({
+                                type: 'numeric',
+                                prompt: `Calcula la <strong>masa molar</strong> (en g/mol) del compuesto <strong>${comp.name} (${formatChemHTML(comp.f)})</strong>.`,
+                                answer: comp.mm,
+                                unit: 'g/mol',
+                                hints: [
+                                    `Consulta las masas atómicas de los elementos presentes en ${formatChemHTML(comp.f)} en la pestaña "Calculadora molar".`,
+                                    `Multiplica la masa atómica de cada elemento por su subíndice y suma todos los resultados.`
+                                ],
+                                explanation: `La masa molar de ${formatChemHTML(comp.f)} es <strong>${comp.mm} g/mol</strong>.`
+                            });
+                        } else {
+                            list.push({
+                                type: 'numeric',
+                                prompt: `En una práctica de laboratorio se pesan <strong>${grams} g</strong> de ${comp.name} (${formatChemHTML(comp.f)}, masa molar = ${comp.mm} g/mol). ¿Cuántos <strong>moles</strong> contiene la muestra?`,
+                                answer: targetMoles,
+                                unit: 'mol',
+                                hints: [
+                                    `Utiliza la fórmula fundamental de cantidad de sustancia: n = masa (g) / Masa Molar (g/mol).`,
+                                    `Divide ${grams} g entre ${comp.mm} g/mol.`
+                                ],
+                                explanation: `n = ${grams} / ${comp.mm} = <strong>${targetMoles} mol</strong>.`
+                            });
+                        }
+                    }
+                }
+                return list;
+            },
+
+            render() {
+                const q = this.questions[this.idx];
+                this.hintStep = 0;
+                this.locked = false;
+
+                document.getElementById('quiz-counter').textContent = `RETO ${this.idx + 1} DE ${this.questions.length}`;
+                document.getElementById('quiz-streak-tag').textContent = `Racha: ${this.streak} 🔥`;
+                document.getElementById('quiz-feedback').classList.add('hidden');
+                document.getElementById('btn-quiz-next').classList.add('hidden');
+                document.getElementById('btn-quiz-check').disabled = false;
+
+                const qBox = document.getElementById('quiz-question-box');
+                const inArea = document.getElementById('quiz-input-area');
+
+                if (q.type === 'balance') {
+                    qBox.innerHTML = `Balancea la siguiente ecuación química ingresando los coeficientes estequiométricos enteros mínimos (${q.rx.name}):`;
+                    const terms = [...q.rx.reactants, ...q.rx.products];
+                    const rLen = q.rx.reactants.length;
+
+                    let html = '<div class="chem-equation" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;">';
+                    terms.forEach((t, i) => {
+                        if (i === rLen) html += '<span style="margin: 0 6px;">&rarr;</span>';
+                        else if (i > 0) html += '<span>+</span>';
+                        html += `
+                            <span style="display:inline-flex; align-items:center; gap:4px;">
+                                <input id="bal-in-${i}" type="number" min="1" max="20" value="1" style="width:52px; min-height:44px; text-align:center; font-weight:900; font-size:1.1rem; border:2px solid var(--ug-blue); border-radius:8px; color:var(--ug-navy);">
+                                <span>${formatChemHTML(t.formula)}</span>
+                            </span>
+                        `;
+                    });
+                    html += '</div>';
+                    inArea.innerHTML = html;
+                } else {
+                    qBox.innerHTML = q.prompt;
+                    inArea.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:10px; max-width:340px;">
+                            <input id="num-in" type="number" step="any" class="form-control" placeholder="Escribe tu resultado...">
+                            <strong style="color:var(--ug-navy);">${q.unit}</strong>
+                        </div>
+                    `;
+                }
+            },
+
+            showHint() {
+                const q = this.questions[this.idx];
+                const fb = document.getElementById('quiz-feedback');
+                fb.className = 'alert-box alert-info';
+                fb.classList.remove('hidden');
+
+                const msg = q.hints[Math.min(this.hintStep, q.hints.length - 1)];
+                this.hintStep++;
+                fb.innerHTML = `<strong>Pista ${this.hintStep}:</strong> ${formatChemHTML(msg)}`;
+            },
+
+            check() {
+                if (this.locked) return;
+                const q = this.questions[this.idx];
+                let isCorrect = false;
+
+                if (q.type === 'balance') {
+                    const userCoeffs = q.rx.solution.map((_, i) => parseInt(document.getElementById(`bal-in-${i}`).value, 10));
+                    if (userCoeffs.some(v => isNaN(v) || v < 1)) return alert('Todos los coeficientes deben ser números enteros positivos (≥ 1).');
+                    isCorrect = userCoeffs.every((val, i) => val === q.rx.solution[i]);
+                } else {
+                    const val = parseFloat(document.getElementById('num-in').value);
+                    if (isNaN(val)) return alert('Ingresa un valor numérico válido.');
+                    const tol = Math.max(0.15, Math.abs(q.answer * 0.025));
+                    isCorrect = Math.abs(val - q.answer) <= tol;
+                }
+
+                this.locked = true;
+                document.getElementById('btn-quiz-check').disabled = true;
+
+                const fb = document.getElementById('quiz-feedback');
+                fb.classList.remove('hidden');
+
+                if (isCorrect) {
+                    this.hits++;
+                    this.streak++;
+                    fb.className = 'alert-box alert-success';
+                    fb.innerHTML = `<strong>✓ ¡Respuesta correcta!</strong> ${q.explanation}`;
+                } else {
+                    this.streak = 0;
+                    fb.className = 'alert-box alert-danger';
+                    fb.innerHTML = `<strong>Revisa el procedimiento:</strong> ${q.explanation}`;
+                }
+
+                document.getElementById('quiz-streak-tag').textContent = `Racha: ${this.streak} 🔥`;
+                document.getElementById('btn-quiz-next').classList.remove('hidden');
+            },
+
+            next() {
+                this.idx++;
+                if (this.idx < this.questions.length) {
+                    this.render();
+                } else {
+                    this.finish();
+                }
+            },
+
+            finish() {
+                const total = this.questions.length;
+                const grade = (this.hits / total) * 10;
+                const seconds = Math.round((Date.now() - this.startTime) / 1000);
+                const scale = Teacher.getScale(grade);
+
+                Teacher.saveRecord({
+                    name: Student.name,
+                    mode: App.config.mode,
+                    hits: this.hits,
+                    total: total,
+                    seconds: seconds,
+                    grade: grade
+                });
+
+                document.getElementById('quiz-active-card').classList.add('hidden');
+                document.getElementById('quiz-summary-card').classList.remove('hidden');
+
+                document.getElementById('sum-student').textContent = Student.name;
+                document.getElementById('sum-hits').textContent = `${this.hits}/${total}`;
+                document.getElementById('sum-grade').textContent = grade.toFixed(2);
+                document.getElementById('sum-time').textContent = `${seconds}s`;
+
+                const badge = document.getElementById('sum-scale-badge');
+                badge.textContent = scale.text;
+                badge.style.background = scale.bg;
+                badge.style.color = scale.color;
+            }
+        };
+    </script>
+</body>
+</html>
